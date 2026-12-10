@@ -2,7 +2,7 @@
 
 A DIY LED mask controller with a Bluetooth button remote and an optional EMG smile trigger.
 
-WrenchMask is a personal cosplay project inspired by Wrench's expressive mask from *Watch Dogs 2*. It combines an Android app, programmable LED glasses, and two independent Seeed Studio XIAO ESP32-C3 boards: one for a handheld remote and one for a MyoWare muscle sensor.
+WrenchMask is a personal cosplay project inspired by Wrench's expressive mask from Watch Dogs 2. It combines an Android app, programmable LED glasses, and two independent Seeed Studio XIAO ESP32-C3 boards: one for a handheld remote and one for a MyoWare muscle sensor.
 
 The phone acts as the bridge between the controllers and the glasses. The ESP32 boards do not control the glasses directly.
 
