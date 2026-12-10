@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800">
+<rect width="1000" height="800" fill="#111c27"/>
+<g font-family="Arial,sans-serif" fill="#eef4fb">
+<text x="40" y="50" font-size="28" font-weight="bold">Первый EMG-тест — бицепс одной руки</text>
+<text x="40" y="85" font-size="18" fill="#b6c7d8">Условная схема. Вид спереди, ладонь повёрнута вперёд.</text>
+<path d="M240 125 Q140 140 151 248 L177 476 Q177 507 192 537 L210 685 Q215 730 275 730 Q325 723 325 683 L310 538 Q332 510 322 477 L347 245 Q355 143 280 125Z" fill="#d9ad91" stroke="#f0cdb5" stroke-width="4"/>
+<ellipse cx="248" cy="320" rx="61" ry="132" fill="#bd795e" opacity=".6"/>
+<path d="M180 503Q246 481 318 504" fill="none" stroke="#94654f" stroke-width="4"/>
+<text x="365" y="155" font-size="20">Плечевой сустав</text><path d="M345 151H360" stroke="#c2cfde" stroke-width="2"/>
+<text x="368" y="483" font-size="20">Локоть</text><path d="M320 499L359 479" stroke="#c2cfde" stroke-width="2"/>
+<text x="210" y="767" font-size="20">К кисти ↓</text>
+<g stroke="#fff" stroke-width="4"><circle cx="248" cy="302" r="27" fill="#e9545d"/><circle cx="248" cy="394" r="27" fill="#498be2"/><circle cx="310" cy="515" r="24" fill="#30353b"/></g>
+<g fill="none" stroke-width="3"><path d="M278 302H478" stroke="#e9545d"/><path d="M278 394H478" stroke="#498be2"/><path d="M338 515H478" stroke="#b2bcc8"/></g>
+<text x="500" y="286" font-size="24" fill="#ff8d95" font-weight="bold">Красный — MID</text>
+<text x="500" y="320" font-size="19">Середина выпуклой части бицепса.</text>
+<text x="500" y="378" font-size="24" fill="#8bbaff" font-weight="bold">Синий — END</text>
+<text x="500" y="412" font-size="19">На той же мышце, ближе к локтю.</text>
+<text x="500" y="441" font-size="19">MID и END идут вдоль мышцы.</text>
+<text x="500" y="503" font-size="24" font-weight="bold">Чёрный — REF</text>
+<text x="500" y="537" font-size="19">На костистом участке сбоку локтя,</text>
+<text x="500" y="566" font-size="19">вне выпуклой части бицепса.</text>
+<rect x="410" y="610" width="545" height="120" rx="15" fill="#233446"/>
+<text x="430" y="643" font-size="18">Сначала пристегни наклейки к кабелю,</text>
+<text x="430" y="672" font-size="18">затем приклей к чистой сухой коже.</text>
+<text x="430" y="701" font-size="18">Края наклеек не должны перекрываться.</text>
+</g></svg>
