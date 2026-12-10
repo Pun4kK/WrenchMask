@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
     final Set<String> found=new HashSet<>(); final ArrayList<Button> emotionButtons=new ArrayList<>();
     final ArrayDeque<Write> queue=new ArrayDeque<>();
     boolean[] current=new boolean[432], requested=new boolean[432], target; String requestedName="Крестики",sendingName=""; int sent,total; boolean fastMode=false,frameFast,frameReset;long frameStarted;
-    final String[] names={"Обычные","Радость","Злость","Удивление","Грусть","Крестики","Подмигнуть","Круглые","Спирали @ @","Решётки # #","Ухмылка ~ ^","Звёздочки * *","Равно = =","Девятки 9 9","Точки · ·","Зажмуриться > <","Вопросы ? ?","Сон Z Z","Точки с запятой","Восклицание ! !","Любовь <3 <3"};
+    final String[] names={"Regular","Happy","Angry","Suprised","Sad","Croses","Wink","Circles","@ @","# #","~ ^","* *","= =","9 9", "· ·", "> <", "? ?", "Z Z","; ;", "! !", "<3 <3"};
     Write activePacket;
     private EmgClient emg;
     private RemoteClient remote;
@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
             return;
         }
         motionActive = true;
-        beginFrame(moved, "Мерцание контура", true);
+        beginFrame(moved, "Blinking", true);
     };
 
     private final Runnable endMotion = this::cancelMotion;
@@ -107,18 +107,18 @@ public class MainActivity extends Activity {
         BluetoothManager manager=(BluetoothManager)getSystemService(BLUETOOTH_SERVICE);adapter=manager==null?null:manager.getAdapter();
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(BG);root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(20),dp(14),dp(20),dp(24));scroll.addView(root);setContentView(scroll);
         root.setOnApplyWindowInsetsListener((v,i)->{if(Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=i.getInsets(WindowInsets.Type.systemBars());v.setPadding(dp(20)+bars.left,dp(14)+bars.top,dp(20)+bars.right,dp(24)+bars.bottom);}return i;});
-        label(root,"WRENCH / MASK 0.5.1",28,ACCENT);label(root,"Свои эмоции. Одним нажатием.",15,INK);
-        status=label(root,"Очки не подключены",18,INK);details=label(root,"Сначала закрой Shining Glasses и nRF Connect.",13,0xffa6b5c5);
-        LinearLayout connectRow=row(root);button(connectRow,"Подключить",v->{preserveMemoryConnection=false;connect();});button(connectRow,"Отключить",v->requestDisconnect());
+        label(root,"WRENCH / MASK 0.5.1",28,ACCENT);
+        status=label(root,"Glasses not connected",18,INK);details=label(root,"Connect nRF",13,0xffa6b5c5);
+        LinearLayout connectRow=row(root);button(connectRow,"Подключить",v->{preserveMemoryConnection=false;connect();});button(connectRow,"OFF",v->requestDisconnect());
         preview=new PixelView(this,false);root.addView(preview,new LinearLayout.LayoutParams(-1,dp(135)));requested=pattern(5);preview.setPixels(requested);
-        emgStatus = label(root, "EMG не подключён", 15, INK);
+        emgStatus = label(root, "EMG not connected", 15, INK);
         emg = new EmgClient(this, adapter, new EmgClient.Listener() {
             public void status(String text) {
                 lastAutoFace = -1;
                 emgStatus.setText(text);
             }
             public void sample(boolean smile, int envelope) {
-                emgStatus.setText("EMG • " + (smile ? "улыбка" : "покой") + " • " + envelope);
+                emgStatus.setText("EMG • " + (smile ? "smile" : "rest face") + " • " + envelope);
                 if (!sessionActive || !ready || !smileControl.isChecked()) return;
                 int face = smile ? 1 : 5;
                 if (face == lastAutoFace) return;
@@ -128,23 +128,23 @@ public class MainActivity extends Activity {
             }
         });
         LinearLayout emgRow = row(root);
-        button(emgRow, "Подключить EMG", v -> {
+        button(emgRow, "ON EMG", v -> {
             if (!permissions()) {
-                Toast.makeText(this, "Сначала подключи очки и разреши Bluetooth", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Connect glasses and allow Bluetooth", Toast.LENGTH_LONG).show();
                 return;
             }
             stopScan();
             emg.connect();
         });
-        button(emgRow, "Отключить EMG", v -> emg.close("EMG отключён"));
+        button(emgRow, "OFF EMG", v -> emg.close("EMG disconnected"));
         smileControl = new Switch(this);
-        smileControl.setText("Улыбка → Радость / Покой → Крестики");
+        smileControl.setText("Smile - Happy eyes / Resting face - Crosses");
         smileControl.setTextColor(INK);
         root.addView(smileControl);
         smileControl.setOnCheckedChangeListener((v, checked) -> { lastAutoFace = -1; setControlSession(checked); updateMotionScreen();
         });
-        label(root, "Ручной выбор выключает EMG. Для пульта оставляй приложение открытым и экран включённым.", 12, INK);
-        remoteStatus = label(root, "Пульт не подключён", 15, INK);
+        label(root, "Leave app opened", 12, INK);
+        remoteStatus = label(root, "Remote not connected", 15, INK);
         remote = new RemoteClient(this, adapter, new RemoteClient.Listener() {
             public void status(String text) { remoteStatus.setText(text); }
             public void connected(boolean value) {
@@ -154,18 +154,18 @@ public class MainActivity extends Activity {
             public void pressed(int button) { applyRemoteButton(button); }
         });
         LinearLayout remoteRow = row(root);
-        button(remoteRow, "Подключить пульт", v -> {
+        button(remoteRow, "Connect remote", v -> {
             if (!permissions()) {
-                Toast.makeText(this, "Сначала разреши Bluetooth при подключении очков", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Allow Bluetooth", Toast.LENGTH_LONG).show();
                 return;
             }
             stopScan();
             remote.connect();
         });
-        button(remoteRow, "Отключить пульт", v -> remote.close("Пульт отключён"));
-        label(root, "КНОПКИ ПУЛЬТА — можно изменить назначения", 13, ACCENT);
+        button(remoteRow, "Disconnect remote", v -> remote.close("Remote disconnected"));
+        label(root, "Buttons", 13, ACCENT);
         String[] actions = Arrays.copyOf(names, names.length + 1);
-        actions[names.length] = "Включить / выключить EMG";
+        actions[names.length] = "ON/OFF";
         for (int i = 0; i < remoteActions.length; i++) {
             final int key = i;
             int saved = getPreferences(0).getInt("remoteActionV2_" + i, remoteActions[i]);
@@ -187,7 +187,7 @@ public class MainActivity extends Activity {
             });
         }
         Switch motion = new Switch(this);
-        motion.setText("Мерцание контура");
+        motion.setText("Blinking");
         motion.setTextColor(INK);
         motion.setPadding(dp(4), dp(10), dp(4), dp(10));
         motionEnabledV1 = getPreferences(0).getBoolean("motionEnabledV1", false);
@@ -201,27 +201,25 @@ public class MainActivity extends Activity {
         });
         motionDistance = getPreferences(0).getInt("motionDistance", 1);
         motionIntervalMs = getPreferences(0).getInt("motionIntervalMs", 5000);
-        label(root, "На контуре меняются 2 или 4 точки. Часто — пауза 1,5 с, редко — 5 с.", 12, INK);
+        label(root, "Blinking outline", 12, INK);
         LinearLayout subtle = row(root);
-        button(subtle, "Меньше / чаще", v -> setMotionPreset(1, 1500));
-        button(subtle, "Меньше / реже", v -> setMotionPreset(1, 5000));
+        button(subtle, "More / less", v -> setMotionPreset(1, 1500));
+        button(subtle, "More / less", v -> setMotionPreset(1, 5000));
         LinearLayout stronger = row(root);
-        button(stronger, "Больше / чаще", v -> setMotionPreset(2, 1500));
-        button(stronger, "Больше / реже", v -> setMotionPreset(2, 5000));
-        Switch speed=new Switch(this);speed.setText("Быстрый режим");speed.setTextColor(INK);speed.setPadding(dp(4),dp(10),dp(4),dp(10));fastMode=getPreferences(0).getBoolean("fastModeV2",false);speed.setChecked(fastMode);root.addView(speed);speed.setOnCheckedChangeListener((b,on)->{fastMode=on;getPreferences(0).edit().putBoolean("fastModeV2",on).apply();});label(root,"Если появляются пропуски или старая картинка, выключи быстрый режим и нажми «Восстановить рисунок».",12,0xffa6b5c5);label(root,"ВЫРАЖЕНИЯ",13,ACCENT);
+        button(stronger, "More / More", v -> setMotionPreset(2, 1500));
+        button(stronger, "More / Less", v -> setMotionPreset(2, 5000));
+        Switch speed=new Switch(this);speed.setText("Быстрый режим");speed.setTextColor(INK);speed.setPadding(dp(4),dp(10),dp(4),dp(10));fastMode=getPreferences(0).getBoolean("fastModeV2",false);speed.setChecked(fastMode);root.addView(speed);speed.setOnCheckedChangeListener((b,on)->{fastMode=on;getPreferences(0).edit().putBoolean("fastModeV2",on).apply();});label(root,"EMOTIONS",13,ACCENT);
         for(int r=0;r<(names.length+1)/2;r++){LinearLayout line=row(root);for(int c=0;c<2;c++){final int id=r*2+c;if(id>=names.length)break;Button b=button(line,names[id],v->select(pattern(id),names[id]));emotionButtons.add(b);}}
-        label(root,"МОИ ЭМОЦИИ",13,ACCENT);label(root,"Нажми — показать. Удерживай — изменить рисунок.",13,0xffa6b5c5);
-        for(int r=0;r<2;r++){LinearLayout line=row(root);for(int c=0;c<2;c++){final int slot=r*2+c;Button b=button(line,"Своя "+(slot+1),v->{boolean[] p=load(slot);if(p==null)edit(slot);else select(p,"Своя "+(slot+1));});b.setOnLongClickListener(v->{edit(slot);return true;});emotionButtons.add(b);}}
-        button(root,"Очистить экран",v->select(new boolean[432],"Пустой экран"));button(root,"Восстановить рисунок",v->{resyncNeeded=true;select(requested,requestedName);});
-        label(root,"Тестовая версия 0.5.1 • панель 36 × 12",12,0xffa6b5c5);
-        label(root,"Управление яркостью отключено. Сначала проверь выражения в обычном режиме; затем можно попробовать быстрый.",12,0xffa6b5c5);
+        label(root,"MY EMOTICONS",13,ACCENT);
+        for(int r=0;r<2;r++){LinearLayout line=row(root);for(int c=0;c<2;c++){final int slot=r*2+c;Button b=button(line,"MY "+(slot+1),v->{boolean[] p=load(slot);if(p==null)edit(slot);else select(p,"MY "+(slot+1));});b.setOnLongClickListener(v->{edit(slot);return true;});emotionButtons.add(b);}}
+        button(root,"Delete",v->select(new boolean[432],"Empty"));button(root,"Return drawing",v->{resyncNeeded=true;select(requested,requestedName);});
         updateEnabled();
     }
     private void setControlSession(boolean checked) {
         if (checked) {
             if (!permissions() || !ready) {
                 smileControl.setChecked(false);
-                Toast.makeText(this, "Сначала подключи очки", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Connect glasses", Toast.LENGTH_SHORT).show();
                 return;
             }
             try {
@@ -235,7 +233,7 @@ public class MainActivity extends Activity {
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 8);
             } catch (Exception error) {
                 smileControl.setChecked(false);
-                emgStatus.setText("Ошибка фонового управления: " + error.getMessage());
+                emgStatus.setText("Error " + error.getMessage());
             }
         } else {
             sessionActive = false;
@@ -247,13 +245,13 @@ public class MainActivity extends Activity {
     private void applyRemoteButton(int button) {
         if (button < 0 || button >= remoteActions.length) return;
         if (!ready) {
-            remoteStatus.setText("К" + (button + 1) + ": сначала подключи очки");
+            remoteStatus.setText("К" + (button + 1) + ": connect glasses");
             return;
         }
         int action = remoteActions[button];
         if (action == names.length) {
             smileControl.setChecked(!smileControl.isChecked());
-            remoteStatus.setText("К" + (button + 1) + ": EMG " + (smileControl.isChecked() ? "включён; датчик подключается отдельно" : "выключен"));
+            remoteStatus.setText("К" + (button + 1) + ": EMG " + (smileControl.isChecked() ? "enabled" : "enabled"));
         } else {
             select(pattern(action), names[action]);
             remoteStatus.setText("К" + (button + 1) + ": " + names[action]);
@@ -266,8 +264,8 @@ public class MainActivity extends Activity {
                 .putInt("motionIntervalMs", intervalMs).apply();
         cancelMotion();
         scheduleMotion();
-        Toast.makeText(this, (distance == 1 ? "2 точки" : "4 точки") + " / " + (intervalMs == 1500 ? "чаще" : "реже")
-                + (motionEnabledV1 ? "" : " — включи «Мерцание контура»"), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, (distance == 1 ? "2 dots" : "4 dots") + " / " + (intervalMs == 1500 ? "more" : "less")
+                + (motionEnabledV1 ? "" : "enable outline blinking"), Toast.LENGTH_SHORT).show();
     }
     int dp(float x){return (int)(getResources().getDisplayMetrics().density*x+.5f);}
     TextView label(LinearLayout parent,String text,int size,int color){TextView v=new TextView(this);v.setText(text);v.setTextSize(size);v.setTextColor(color);v.setPadding(0,dp(9),0,dp(9));parent.addView(v);return v;}
@@ -276,29 +274,29 @@ public class MainActivity extends Activity {
     void updateEnabled(){for(Button b:emotionButtons)b.setAlpha(ready?1:.72f);}
     boolean permissions(){if(Build.VERSION.SDK_INT>=31)return checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN)==PackageManager.PERMISSION_GRANTED&&checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)==PackageManager.PERMISSION_GRANTED;return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED;}
     void connect(){
-        if(adapter==null){status.setText("Bluetooth LE недоступен");return;}
+        if(adapter==null){status.setText("Bluetooth LE unavailable");return;}
         if(!permissions()){requestPermissions(Build.VERSION.SDK_INT>=31?new String[]{Manifest.permission.BLUETOOTH_SCAN,Manifest.permission.BLUETOOTH_CONNECT}:new String[]{Manifest.permission.ACCESS_FINE_LOCATION},7);return;}
-        if(!adapter.isEnabled()){status.setText("Включи Bluetooth и нажми «Подключить»");startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE));return;}
-        disconnect("Поиск очков…");found.clear();deviceList=new LinearLayout(this);deviceList.setOrientation(1);deviceList.setPadding(dp(12),dp(8),dp(12),dp(8));
+        if(!adapter.isEnabled()){status.setText("Enable Bluetooth and connect");startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE));return;}
+        disconnect("Searching");found.clear();deviceList=new LinearLayout(this);deviceList.setOrientation(1);deviceList.setPadding(dp(12),dp(8),dp(12),dp(8));
         ScrollView listScroll=new ScrollView(this);listScroll.addView(deviceList);
-        scanDialog=new AlertDialog.Builder(this).setTitle("Выбери свои LED-очки").setMessage("Поиск 12 секунд. Очки должны быть включены.").setView(listScroll).setNegativeButton("Закрыть",(d,w)->stopScan()).create();scanDialog.setOnDismissListener(d->stopScan());scanDialog.show();
+        scanDialog=new AlertDialog.Builder(this).setTitle("Choose your LED-glasses").setMessage("Searching").setView(listScroll).setNegativeButton("Close",(d,w)->stopScan()).create();scanDialog.setOnDismissListener(d->stopScan());scanDialog.show();
         scanner=adapter.getBluetoothLeScanner();if(scanner==null){status.setText("Не удалось начать поиск");return;}
-        try{scanning=true;scanner.startScan(null,new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),scanCallback);main.postDelayed(()->{stopScan();if(found.isEmpty())status.setText("Очки не найдены. Проверь питание и разрешения.");},12000);}catch(Exception e){scanning=false;status.setText("Ошибка поиска: "+e.getMessage());}
+        try{scanning=true;scanner.startScan(null,new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(),scanCallback);main.postDelayed(()->{stopScan();if(found.isEmpty())status.setText("Could not find glasses");},12000);}catch(Exception e){scanning=false;status.setText("Error "+e.getMessage());}
     }
     final ScanCallback scanCallback=new ScanCallback(){@Override public void onScanResult(int t,ScanResult r){main.post(()->{
         if(!scanning)return; BluetoothDevice d=r.getDevice();String name=r.getScanRecord()==null?null:r.getScanRecord().getDeviceName();if(name==null)try{name=d.getName();}catch(SecurityException e){return;}
         if(name==null||!name.toUpperCase(Locale.ROOT).contains("GLASS")||!found.add(d.getAddress()))return;
         final String title=name;Button b=button(deviceList,title,v->{stopScan();scanDialog.dismiss();open(d,title);});b.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(58)));
-    });}@Override public void onScanFailed(int error){main.post(()->{scanning=false;status.setText("Ошибка поиска Bluetooth: "+error);});}};
+    });}@Override public void onScanFailed(int error){main.post(()->{scanning=false;status.setText("Error Bluetooth: "+error);});}};
     void stopScan(){if(scanning&&scanner!=null){try{scanner.stopScan(scanCallback);}catch(Exception ignored){}}scanning=false;}
-    void open(BluetoothDevice d,String name){lastGlasses=d;lastGlassesName=name;disconnect("Подключение к "+name+"…");deviceName=name;try{gatt=d.connectGatt(this,false,callback,BluetoothDevice.TRANSPORT_LE);final BluetoothGatt expected=gatt;main.postDelayed(()->{if(gatt==expected&&!ready)disconnect("Подключение не завершилось. Закрой другие приложения очков и повтори.");},20000);}catch(Exception e){disconnect("Ошибка подключения: "+e.getMessage());}}
+    void open(BluetoothDevice d,String name){lastGlasses=d;lastGlassesName=name;disconnect("Connecting to "+name+"…");deviceName=name;try{gatt=d.connectGatt(this,false,callback,BluetoothDevice.TRANSPORT_LE);final BluetoothGatt expected=gatt;main.postDelayed(()->{if(gatt==expected&&!ready)disconnect("Подключение не завершилось. Закрой другие приложения очков и повтори.");},20000);}catch(Exception e){disconnect("Ошибка подключения: "+e.getMessage());}}
     final BluetoothGattCallback callback=new BluetoothGattCallback(){
-        @Override public void onConnectionStateChange(BluetoothGatt g,int s,int state){main.post(()->{if(g!=gatt){g.close();return;}if(s!=BluetoothGatt.GATT_SUCCESS||state==BluetoothProfile.STATE_DISCONNECTED){disconnect("Соединение потеряно ("+s+"). Нажми «Подключить».");return;}if(state==BluetoothProfile.STATE_CONNECTED){status.setText("Проверка сервисов…");if(!g.discoverServices())disconnect("Не удалось запросить сервисы");}});}
-        @Override public void onServicesDiscovered(BluetoothGatt g,int s){main.post(()->{if(g!=gatt)return;BluetoothGattService service=g.getService(Protocol.SERVICE);command=service==null?null:service.getCharacteristic(Protocol.COMMAND);draw=service==null?null:service.getCharacteristic(Protocol.DRAW);if(s!=0||command==null||draw==null){disconnect("Эти очки не поддерживают проверенный протокол");return;}if((command.getProperties()&(BluetoothGattCharacteristic.PROPERTY_WRITE|BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE))==0||(draw.getProperties()&(BluetoothGattCharacteristic.PROPERTY_WRITE|BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE))==0){disconnect("Нет доступного режима записи");return;}ready=true;current=new boolean[432];resyncNeeded=true;try{g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH);}catch(Exception ignored){}updateEnabled();if(preserveMemoryConnection){memoryProbe=true;status.setText(deviceName+" • подключено к памяти");details.setText("Рисунок при подключении не отправлялся. Можно запустить сохранённый набор.");}else{beginFrame();}});}
-        @Override public void onCharacteristicWrite(BluetoothGatt g,BluetoothGattCharacteristic c,int s){main.post(()->{if(g!=gatt||!inFlight)return;main.removeCallbacks(writeTimeout);inFlight=false;if(s!=0){disconnect("Ошибка отправки ("+s+"). Подключись снова.");return;}sent++;int wait=activePacket==null?8:activePacket.delay;activePacket=null;main.postDelayed(()->{if(g==gatt&&ready)pump();},wait);});}
+        @Override public void onConnectionStateChange(BluetoothGatt g,int s,int state){main.post(()->{if(g!=gatt){g.close();return;}if(s!=BluetoothGatt.GATT_SUCCESS||state==BluetoothProfile.STATE_DISCONNECTED){disconnect("Connecting lost ("+s+"). Connect again.");return;}if(state==BluetoothProfile.STATE_CONNECTED){status.setText("Checking…");if(!g.discoverServices())disconnect("Error");}});}
+        @Override public void onServicesDiscovered(BluetoothGatt g,int s){main.post(()->{if(g!=gatt)return;BluetoothGattService service=g.getService(Protocol.SERVICE);command=service==null?null:service.getCharacteristic(Protocol.COMMAND);draw=service==null?null:service.getCharacteristic(Protocol.DRAW);if(s!=0||command==null||draw==null){disconnect("Your glasses can't connect");return;}if((command.getProperties()&(BluetoothGattCharacteristic.PROPERTY_WRITE|BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE))==0||(draw.getProperties()&(BluetoothGattCharacteristic.PROPERTY_WRITE|BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE))==0){disconnect("error");return;}ready=true;current=new boolean[432];resyncNeeded=true;try{g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH);}catch(Exception ignored){}updateEnabled();if(preserveMemoryConnection){memoryProbe=true;status.setText(deviceName+" • connected");details.setText("Did not send drawing");}else{beginFrame();}});}
+        @Override public void onCharacteristicWrite(BluetoothGatt g,BluetoothGattCharacteristic c,int s){main.post(()->{if(g!=gatt||!inFlight)return;main.removeCallbacks(writeTimeout);inFlight=false;if(s!=0){disconnect("Error ("+s+"). Connect again.");return;}sent++;int wait=activePacket==null?8:activePacket.delay;activePacket=null;main.postDelayed(()->{if(g==gatt&&ready)pump();},wait);});}
     };
-    final Runnable writeTimeout=()->{if(inFlight)disconnect("Очки не подтвердили запись. Подключись снова.");};
-    void select(boolean[] p,String name){if(!emgApplying && smileControl!=null)smileControl.setChecked(false);memoryProbe=false;main.removeCallbacks(startMotion);main.removeCallbacks(endMotion);motionActive=false;requested=p.clone();requestedName=name;preview.setPixels(p);if(!ready){details.setText("Выбрано: "+name+". Подключи очки для отправки.");return;}if(target==null&&!inFlight&&queue.isEmpty())beginFrame();}
+    final Runnable writeTimeout=()->{if(inFlight)disconnect("Connect again");};
+    void select(boolean[] p,String name){if(!emgApplying && smileControl!=null)smileControl.setChecked(false);memoryProbe=false;main.removeCallbacks(startMotion);main.removeCallbacks(endMotion);motionActive=false;requested=p.clone();requestedName=name;preview.setPixels(p);if(!ready){details.setText("Chose "+name+". Connect.");return;}if(target==null&&!inFlight&&queue.isEmpty())beginFrame();}
     void beginFrame() {
         beginFrame(requested, requestedName, false);
     }
@@ -322,7 +320,7 @@ public class MainActivity extends Activity {
         if(!ready||gatt==null||inFlight)return;
         if(queue.isEmpty()){
 
-            if(target!=null){current=target;target=null;status.setText(deviceName+" • подключено");details.setText("Передано: "+sendingName+" • "+(SystemClock.elapsedRealtime()-frameStarted)+" мс");}
+            if(target!=null){current=target;target=null;status.setText(deviceName+" • connected");details.setText("Transferred"+sendingName+" • "+(SystemClock.elapsedRealtime()-frameStarted)+" ms");}
             if (memoryProbe) return;
             if (motionActive) {
                 main.postDelayed(endMotion, MOTION_HOLD_MS);
@@ -334,13 +332,13 @@ public class MainActivity extends Activity {
             return;
         }
         Write p=queue.removeFirst();activePacket=p;BluetoothGattCharacteristic ch=p.control?command:draw;int writeType=(p.control||frameFast)&&(ch.getProperties()&BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE)!=0?BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE:((ch.getProperties()&BluetoothGattCharacteristic.PROPERTY_WRITE)!=0?BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT:BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE);
-        inFlight=true;details.setText("Отправка: "+sendingName+" • "+sent+"/"+total);
-        try{boolean ok;if(Build.VERSION.SDK_INT>=33)ok=gatt.writeCharacteristic(ch,p.bytes,writeType)==BluetoothStatusCodes.SUCCESS;else{ch.setWriteType(writeType);ch.setValue(p.bytes);ok=gatt.writeCharacteristic(ch);}if(!ok){inFlight=false;disconnect("Bluetooth отклонил запись. Подключись снова.");return;}main.postDelayed(writeTimeout,4000);}catch(Exception e){inFlight=false;disconnect("Ошибка записи: "+e.getMessage());}
+        inFlight=true;details.setText("Sending: "+sendingName+" • "+sent+"/"+total);
+        try{boolean ok;if(Build.VERSION.SDK_INT>=33)ok=gatt.writeCharacteristic(ch,p.bytes,writeType)==BluetoothStatusCodes.SUCCESS;else{ch.setWriteType(writeType);ch.setValue(p.bytes);ok=gatt.writeCharacteristic(ch);}if(!ok){inFlight=false;disconnect("Bluetooth disconnected. Connect again");return;}main.postDelayed(writeTimeout,4000);}catch(Exception e){inFlight=false;disconnect("Error: "+e.getMessage());}
     }
     void requestDisconnect(){if(smileControl!=null)smileControl.setChecked(false);disconnect("Отключено");}
-    void disconnect(String message){lastAutoFace=-1;main.removeCallbacks(reconnect);if(reconnectGlasses && sessionActive)main.postDelayed(reconnect,5000);memoryProbe=false;main.removeCallbacks(startMotion);main.removeCallbacks(endMotion);motionActive=false;stopScan();ready=false;updateMotionScreen();inFlight=false;activePacket=null;queue.clear();target=null;main.removeCallbacks(writeTimeout);BluetoothGatt old=gatt;gatt=null;if(old!=null){try{old.disconnect();old.close();}catch(Exception ignored){}}command=draw=null;if(status!=null){status.setText(message);details.setText("Рисунок на очках может остаться после отключения.");updateEnabled();}}
-    @Override public void onRequestPermissionsResult(int r,String[] p,int[] values){super.onRequestPermissionsResult(r,p,values);if(r==7){if(permissions())connect();else status.setText("Для подключения разреши доступ к ближайшим устройствам");}}
-    @Override protected void onDestroy(){sessionActive=false;reconnectGlasses=false;stopService(new Intent(this,ControlSessionService.class));if(emg!=null)emg.close("EMG отключён");if(remote!=null)remote.close("Пульт отключён");disconnect("Отключено");main.removeCallbacksAndMessages(null);super.onDestroy();}
+    void disconnect(String message){lastAutoFace=-1;main.removeCallbacks(reconnect);if(reconnectGlasses && sessionActive)main.postDelayed(reconnect,5000);memoryProbe=false;main.removeCallbacks(startMotion);main.removeCallbacks(endMotion);motionActive=false;stopScan();ready=false;updateMotionScreen();inFlight=false;activePacket=null;queue.clear();target=null;main.removeCallbacks(writeTimeout);BluetoothGatt old=gatt;gatt=null;if(old!=null){try{old.disconnect();old.close();}catch(Exception ignored){}}command=draw=null;if(status!=null){status.setText(message);details.setText("Drawing must remain");updateEnabled();}}
+    @Override public void onRequestPermissionsResult(int r,String[] p,int[] values){super.onRequestPermissionsResult(r,p,values);if(r==7){if(permissions())connect();else status.setText("Allow all settings");}}
+    @Override protected void onDestroy(){sessionActive=false;reconnectGlasses=false;stopService(new Intent(this,ControlSessionService.class));if(emg!=null)emg.close("EMG отключён");if(remote!=null)remote.close("Remote disabled");disconnect("Отключено");main.removeCallbacksAndMessages(null);super.onDestroy();}
     void playbackSpeedTest() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(1);
