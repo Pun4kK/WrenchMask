@@ -63,12 +63,6 @@ Each button connects one input pin to a shared `GND`. The firmware enables `INPU
 | K5 | D5 | 7 | Smirk |
 | K6 | D6 | 21 | Sadness |
 
-Assignments can be changed in the app. K1–K6 identify electrical inputs; label the physical buttons to match your wiring.
-
-![Six-button wiring](docs/remote-six-usb-wiring.png)
-
-Power the remote through its USB-C connector. The current assembly does not use a directly wired battery or the `BAT` pads.
-
 ## EMG wiring
 
 | MyoWare output | XIAO ESP32-C3 connection |
